@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>YouTube Shorts AI Generator</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Inter, Arial;
+    background: radial-gradient(circle at top,#0f172a,#020617);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    color:#e5e7eb;
+}
+
+.container{
+    width:90%;
+    max-width:700px;
+    padding:45px;
+    border-radius:22px;
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.1);
+    box-shadow:0 0 50px rgba(59,130,246,0.15);
+}
+
+h1{
+    text-align:center;
+    font-size:30px;
+    margin-bottom:20px;
+    background:linear-gradient(90deg,#60a5fa,#a78bfa,#22d3ee);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.lang{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.lang button{
+    padding:8px 18px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,0.2);
+    background:rgba(255,255,255,0.08);
+    color:white;
+    cursor:pointer;
+}
+
+.lang button.active{
+    background:linear-gradient(90deg,#3b82f6,#8b5cf6);
+}
+
+textarea{
+    width:100%;
+    min-height:140px;
+    padding:16px;
+    border-radius:14px;
+    background:rgba(0,0,0,0.35);
+    color:white;
+    border:1px solid rgba(255,255,255,0.15);
+}
+
+button.gen{
+    width:100%;
+    margin-top:15px;
+    padding:15px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(90deg,#3b82f6,#8b5cf6,#06b6d4);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+pre{
+    margin-top:20px;
+    padding:15px;
+    border-radius:12px;
+    background:rgba(255,255,255,0.05);
+    border-left:3px solid #60a5fa;
+    white-space:pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>YouTube Shorts AI Generator</h1>
+
+<div class="lang">
+<button id="en" class="active" onclick="setLang('en')">EN</button>
+<button id="ko" onclick="setLang('ko')">KO</button>
+</div>
+
+<textarea id="story" placeholder="Enter story..."></textarea>
+
+<button class="gen" onclick="generate()">Generate</button>
+
+<pre id="result">Ready...</pre>
+
+</div>
+
+<script>
+let lang="en";
+
+function setLang(l){
+    lang=l;
+    document.getElementById("en").classList.toggle("active",l==="en");
+    document.getElementById("ko").classList.toggle("active",l==="ko");
+
+    document.getElementById("story").placeholder =
+        l==="ko" ? "줄거리를 입력하세요..." : "Enter story...";
+
+    document.getElementById("result").innerText =
+        l==="ko" ? "대기중..." : "Ready...";
+}
+
+async function generate(){
+    const story=document.getElementById("story").value.trim();
+    if(!story) return alert(lang==="ko"?"입력해주세요":"Enter story");
+
+    document.getElementById("result").innerText =
+        lang==="ko"?"AI 생성중...":"Generating...";
+
+    const res=await fetch("/api/generate",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({story,lang})
+    });
+
+    const data=await res.json();
+
+    document.getElementById("result").innerText =
+        data.output || "Error";
+}
+</script>
+
+</body>
+</html>
